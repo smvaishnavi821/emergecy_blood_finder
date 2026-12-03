@@ -131,12 +131,12 @@ import {
 
 // KEEP YOUR EXISTING FIREBASE CONFIGURATION HERE
 const firebaseConfig = {
-    apiKey: "YOUR_EXISTING_API_KEY",
-    authDomain: "YOUR_EXISTING_AUTH_DOMAIN",
-    projectId: "YOUR_EXISTING_PROJECT_ID",
-    storageBucket: "YOUR_EXISTING_STORAGE_BUCKET",
-    messagingSenderId: "YOUR_EXISTING_MESSAGING_SENDER_ID",
-    appId: "YOUR_EXISTING_APP_ID"
+     apiKey: "AIzaSyBAu-HsXwy5IXed2D0Pos44etSuMK4j0-E",
+  authDomain: "emergency-blood-finder-system.firebaseapp.com",
+  projectId: "emergency-blood-finder-system",
+  storageBucket: "emergency-blood-finder-system.firebasestorage.app",
+  messagingSenderId: "490380735173",
+  appId:  "1:490380735173:web:acfb27b6fd644e353b36ac"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -175,7 +175,7 @@ async function enableNotifications() {
         const messaging = getMessaging(app);
 
         const token = await getToken(messaging, {
-            vapidKey: "YOUR_CURRENT_PUBLIC_WEB_PUSH_KEY",
+            vapidKey: "BDeyt0JvrX64ztS9ZvXp958LSae8e1ABWYkf_tk1Jt4zPtC9-Lg23HK3LxcLET_1WsMiHxnb0sYNxitC14WYiYQ",
             serviceWorkerRegistration: registration
         });
 
