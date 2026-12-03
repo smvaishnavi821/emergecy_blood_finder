@@ -89,8 +89,8 @@
             I agree to receive blood request WhatsApp messages.
         </label>
 
-        <button type="submit" id="submitBtn">
-            Register as Donor
+        <button type="button" id="enableNotificationsBtn">
+    Enable Notifications
         </button>
     </form>
 
@@ -103,11 +103,10 @@ import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
-    getFirestore,
-    collection,
-    addDoc,
-    serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    getMessaging,
+    getToken,
+    isSupported
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js";
 
 // REPLACE THIS OBJECT WITH YOUR COPIED FIREBASE CONFIG
 const firebaseConfig = {
@@ -121,7 +120,50 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+    async function enableNotifications() {
+    try {
+        if (!("Notification" in window)) {
+            alert("Notifications are not supported by this browser.");
+            return;
+        }
 
+        const permission = await Notification.requestPermission();
+
+        if (permission !== "granted") {
+            alert("Notification permission was not granted.");
+            return;
+        }
+
+        if (!(await isSupported())) {
+            alert("Firebase messaging is not supported here.");
+            return;
+        }
+
+        const registration = await navigator.serviceWorker.register(
+            "/emergency_blood_finder_system/firebase-messaging-sw.js"
+        );
+
+        const messaging = getMessaging(app);
+
+        const token = await getToken(messaging, {
+            vapidKey: "BDeyt0JvrX64ztS9ZvXp958LSae8e1ABWYkf_tk1Jt4zPtC9-Lg23HK3LxcLET_1WsMiHxnb0sYNxitC14WYiYQ",
+            serviceWorkerRegistration: registration
+        });
+
+        if (token) {
+            alert("Notification permission enabled successfully!");
+            console.log("FCM registration token:", token);
+        } else {
+            alert("Could not obtain notification token.");
+        }
+
+    } catch (error) {
+        console.error("Notification error:", error);
+        alert("Notification setup failed. Check the browser console.");
+    }
+}
+document.getElementById("enableNotificationsBtn")
+    .addEventListener("click", enableNotifications);
 const form = document.getElementById("donorForm");
 const message = document.getElementById("message");
 const submitBtn = document.getElementById("submitBtn");
