@@ -8,12 +8,14 @@
             background: #fff1f1;
             margin: 0;
         }
+
         header {
             background: #c62828;
             color: white;
             text-align: center;
             padding: 25px;
         }
+
         .container {
             background: white;
             max-width: 500px;
@@ -22,12 +24,14 @@
             border-radius: 12px;
             box-shadow: 0 0 10px #ccc;
         }
+
         input:not([type="checkbox"]), select, button {
             width: 100%;
             padding: 12px;
             margin: 9px 0;
             box-sizing: border-box;
         }
+
         button {
             background: #c62828;
             color: white;
@@ -35,13 +39,16 @@
             cursor: pointer;
             border-radius: 6px;
         }
+
         h2 { color: #c62828; }
+
         .consent {
             display: block;
             margin: 12px 0;
         }
     </style>
 </head>
+
 <body>
 
 <header>
@@ -53,6 +60,7 @@
     <h2>Register as a Donor</h2>
 
     <form id="donorForm">
+
         <input id="name" placeholder="Full Name" required>
 
         <input id="age" type="number"
@@ -90,8 +98,13 @@
         </label>
 
         <button type="button" id="enableNotificationsBtn">
-    Enable Notifications
+            Enable Notifications
         </button>
+
+        <button type="submit" id="submitBtn">
+            Register as Donor
+        </button>
+
     </form>
 
     <p id="message"></p>
@@ -99,81 +112,94 @@
 </div>
 
 <script type="module">
+
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
 import {
     getFirestore,
     collection,
     addDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
 import {
     getMessaging,
     getToken,
     isSupported
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js";
 
-// REPLACE THIS OBJECT WITH YOUR COPIED FIREBASE CONFIG
+// KEEP YOUR EXISTING FIREBASE CONFIGURATION HERE
 const firebaseConfig = {
-    apiKey: "AIzaSyBAu-HsXwy5IXed2D0Pos44etSuMK4j0-E",
-    authDomain: "emergency-blood-finder-system.firebaseapp.com",
-    projectId: "emergency-blood-finder-system",
-    storageBucket: "emergency-blood-finder-system.firebasestorage.app",
-    messagingSenderId: "490380735173",
-    appId: "1:490380735173:web:acfb27b6fd644e353b36ac"
+    apiKey: "YOUR_EXISTING_API_KEY",
+    authDomain: "YOUR_EXISTING_AUTH_DOMAIN",
+    projectId: "YOUR_EXISTING_PROJECT_ID",
+    storageBucket: "YOUR_EXISTING_STORAGE_BUCKET",
+    messagingSenderId: "YOUR_EXISTING_MESSAGING_SENDER_ID",
+    appId: "YOUR_EXISTING_APP_ID"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-    async function enableNotifications() {
+
+const form = document.getElementById("donorForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+// ENABLE BROWSER NOTIFICATIONS
+async function enableNotifications() {
     try {
         if (!("Notification" in window)) {
-            alert("Notifications are not supported by this browser.");
-            return;
+            throw new Error("Browser notifications are not supported.");
+        }
+
+        if (!("serviceWorker" in navigator)) {
+            throw new Error("Service workers are not supported.");
+        }
+
+        if (!(await isSupported())) {
+            throw new Error("Firebase messaging is not supported.");
         }
 
         const permission = await Notification.requestPermission();
 
         if (permission !== "granted") {
-            alert("Notification permission was not granted.");
-            return;
+            throw new Error("Notification permission was not granted.");
         }
 
-        if (!(await isSupported())) {
-            alert("Firebase messaging is not supported here.");
-            return;
-        }
-
-        const registration = await navigator.serviceWorker.register(
-            "/emergency_blood_finder_system/firebase-messaging-sw.js"
-        );
+        const registration =
+            await navigator.serviceWorker.register(
+                "./firebase-messaging-sw.js"
+            );
 
         const messaging = getMessaging(app);
 
         const token = await getToken(messaging, {
-            vapidKey: "BDeyt0JvrX64ztS9ZvXp958LSae8e1ABWYkf_tk1Jt4zPtC9-Lg23HK3LxcLET_1WsMiHxnb0sYNxitC14WYiYQ",
+            vapidKey: "YOUR_CURRENT_PUBLIC_WEB_PUSH_KEY",
             serviceWorkerRegistration: registration
         });
 
-        if (token) {
-            alert("Notification permission enabled successfully!");
-            console.log("FCM registration token:", token);
-        } else {
-            alert("Could not obtain notification token.");
+        if (!token) {
+            throw new Error("Firebase notification token was not generated.");
         }
+
+        console.log("FCM token successfully generated.");
+
+        alert("Browser notifications enabled successfully!");
 
     } catch (error) {
         console.error("Notification error:", error);
-        alert("Notification setup failed. Check the browser console.");
+        alert("Notification setup failed: " + error.message);
     }
 }
-document.getElementById("enableNotificationsBtn")
-    .addEventListener("click", enableNotifications);
-const form = document.getElementById("donorForm");
-const message = document.getElementById("message");
-const submitBtn = document.getElementById("submitBtn");
 
+document
+    .getElementById("enableNotificationsBtn")
+    .addEventListener("click", enableNotifications);
+
+// DONOR REGISTRATION
 form.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     const donor = {
@@ -205,16 +231,19 @@ form.addEventListener("submit", async function(event) {
         form.reset();
 
     } catch (error) {
-        console.error(error);
+        console.error("Registration error:", error);
+
         message.textContent =
             "Registration failed: " + error.message;
+
     } finally {
         submitBtn.disabled = false;
     }
+
 });
+
 </script>
 
 </body>
 </html>
-
-
+ 
