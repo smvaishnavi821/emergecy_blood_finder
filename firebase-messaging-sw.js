@@ -3,11 +3,11 @@ importScripts('https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-com
 
 firebase.initializeApp({
   apiKey: "AIzaSyBAu-HsXwy5IXed2D0Pos44etSuMK4j0-E",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  authDomain: "emergency-blood-finder-system.firebaseapp.com",
+  projectId: "emergency-blood-finder-system",
+  storageBucket: "emergency-blood-finder-system.firebasestorage.app",
+  messagingSenderId: "490380735173",
+  appId:  "1:490380735173:web:acfb27b6fd644e353b36ac"
 });
 
 const messaging = firebase.messaging();
