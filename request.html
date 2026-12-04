@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>Find Blood - Emergency Blood Finder</title>
+
     <style>
         body {
             font-family: Arial;
@@ -32,6 +33,10 @@
             box-sizing: border-box;
         }
 
+        input[type="checkbox"] {
+            width: auto;
+        }
+
         button {
             background: #c62828;
             color: white;
@@ -40,7 +45,14 @@
             border-radius: 6px;
         }
 
-        h2 { color: #c62828; }
+        h2 {
+            color: #c62828;
+        }
+
+        .consent {
+            display: block;
+            margin: 12px 0;
+        }
     </style>
 </head>
 
@@ -52,14 +64,20 @@
 </header>
 
 <div class="container">
+
     <h2>Request Blood</h2>
 
     <form id="requestForm">
 
-        <input id="patient" placeholder="Patient Name" required>
+        <input id="patient"
+               placeholder="Patient Name"
+               required>
 
-        <input id="age" type="number"
-               placeholder="Patient Age" min="0" required>
+        <input id="age"
+               type="number"
+               placeholder="Patient Age"
+               min="0"
+               required>
 
         <select id="blood" required>
             <option value="">Select Required Blood Group</option>
@@ -73,16 +91,30 @@
             <option>AB-</option>
         </select>
 
-        <input id="units" type="number"
-               placeholder="Units Required" min="1" required>
+        <input id="units"
+               type="number"
+               placeholder="Units Required"
+               min="1"
+               required>
 
-        <input id="hospital" placeholder="Hospital Name" required>
+        <input id="hospital"
+               placeholder="Hospital Name"
+               required>
 
-        <input id="city" placeholder="City / Location" required>
+        <input id="city"
+               placeholder="City / Location"
+               required>
 
-        <input id="phone" type="tel"
+        <input id="phone"
+               type="tel"
                placeholder="Contact Number"
-               pattern="[0-9]{10}" required>
+               pattern="[0-9]{10}"
+               required>
+
+        <input id="email"
+               type="email"
+               placeholder="Your Email Address"
+               required>
 
         <select id="urgency" required>
             <option value="">Select Urgency</option>
@@ -91,11 +123,21 @@
             <option>Normal</option>
         </select>
 
-        <button type="submit">Submit Blood Request</button>
+        <label class="consent">
+            <input type="checkbox" id="emailConsent" required>
+            I agree to receive email updates about my blood request.
+        </label>
+
+        <button type="submit" id="submitBtn">
+            Submit Blood Request
+        </button>
+
     </form>
 
     <p id="message"></p>
+
     <a href="index.html">Back to Home</a>
+
 </div>
 
 <script type="module">
@@ -111,7 +153,7 @@ import {
 } from
 "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// Replace these values with your actual Firebase configuration
+// Keep your existing Firebase configuration
 const firebaseConfig = {
     apiKey: "AIzaSyBAu-HsXwy5IXed2D0Pos44etSuMK4j0-E",
     authDomain: "emergency-blood-finder-system.firebaseapp.com",
@@ -124,42 +166,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-document.getElementById("requestForm")
-.addEventListener("submit", async function(event) {
+const form = document.getElementById("requestForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
 
-    event.preventDefault();
-
-    const request = {
-        patient: document.getElementById("patient").value.trim(),
-        age: Number(document.getElementById("age").value),
-        blood: document.getElementById("blood").value,
-        units: Number(document.getElementById("units").value),
-        hospital: document.getElementById("hospital").value.trim(),
-        city: document.getElementById("city").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        urgency: document.getElementById("urgency").value,
-        createdAt: serverTimestamp()
-    };
-
-    const message = document.getElementById("message");
-
-    try {
-        await addDoc(collection(db, "requests"), request);
-
-        message.textContent =
-        "Blood request submitted successfully!";
-
-        document.getElementById("requestForm").reset();
-
-    } catch (error) {
-        console.error(error);
-
-        message.textContent =
-        "Request failed: " + error.message;
-    }
-});
-
-</script>
-
-</body>
-</html>
+// BLOOD
