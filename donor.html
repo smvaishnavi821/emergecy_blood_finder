@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>Blood Donor Registration</title>
+
     <style>
         body {
             font-family: Arial;
@@ -25,11 +26,15 @@
             box-shadow: 0 0 10px #ccc;
         }
 
-        input:not([type="checkbox"]), select, button {
+        input, select, button {
             width: 100%;
             padding: 12px;
             margin: 9px 0;
             box-sizing: border-box;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
         }
 
         button {
@@ -40,7 +45,13 @@
             border-radius: 6px;
         }
 
-        h2 { color: #c62828; }
+        button:disabled {
+            background: gray;
+        }
+
+        h2 {
+            color: #c62828;
+        }
 
         .consent {
             display: block;
@@ -57,15 +68,21 @@
 </header>
 
 <div class="container">
+
     <h2>Register as a Donor</h2>
 
     <form id="donorForm">
 
-        <input id="name" placeholder="Full Name" required>
+        <input id="name"
+               placeholder="Full Name"
+               required>
 
-        <input id="age" type="number"
+        <input id="age"
+               type="number"
                placeholder="Age (18 or above)"
-               min="18" max="65" required>
+               min="18"
+               max="65"
+               required>
 
         <select id="blood" required>
             <option value="">Select Blood Group</option>
@@ -79,27 +96,29 @@
             <option>AB-</option>
         </select>
 
-        <input id="phone" type="tel"
+        <input id="phone"
+               type="tel"
                placeholder="Mobile Number"
-               pattern="[0-9]{10}" required>
+               pattern="[0-9]{10}"
+               required>
 
-        <input id="city" placeholder="City / Location" required>
+        <input id="email"
+               type="email"
+               placeholder="Email Address"
+               required>
 
-        <p><b>Notification Permission</b></p>
+        <input id="city"
+               placeholder="City / Location"
+               required>
+
+        <p><b>Email Notification Permission</b></p>
 
         <label class="consent">
-            <input type="checkbox" id="sms">
-            I agree to receive blood request SMS.
+            <input type="checkbox"
+                   id="emailConsent"
+                   required>
+            I agree to receive blood request email notifications.
         </label>
-
-        <label class="consent">
-            <input type="checkbox" id="whatsapp">
-            I agree to receive blood request WhatsApp messages.
-        </label>
-
-        <button type="button" id="enableNotificationsBtn">
-            Enable Notifications
-        </button>
 
         <button type="submit" id="submitBtn">
             Register as Donor
@@ -108,7 +127,9 @@
     </form>
 
     <p id="message"></p>
+
     <a href="index.html">Back to Home</a>
+
 </div>
 
 <script type="module">
@@ -123,20 +144,14 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-import {
-    getMessaging,
-    getToken,
-    isSupported
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js";
-
-// KEEP YOUR EXISTING FIREBASE CONFIGURATION HERE
+// Your existing Firebase configuration
 const firebaseConfig = {
-     apiKey: "AIzaSyBAu-HsXwy5IXed2D0Pos44etSuMK4j0-E",
-  authDomain: "emergency-blood-finder-system.firebaseapp.com",
-  projectId: "emergency-blood-finder-system",
-  storageBucket: "emergency-blood-finder-system.firebasestorage.app",
-  messagingSenderId: "490380735173",
-  appId:  "1:490380735173:web:acfb27b6fd644e353b36ac"
+    apiKey: "AIzaSyBAu-HsXwy5IXed2D0Pos44etSuMK4j0-E",
+    authDomain: "emergency-blood-finder-system.firebaseapp.com",
+    projectId: "emergency-blood-finder-system",
+    storageBucket: "emergency-blood-finder-system.firebasestorage.app",
+    messagingSenderId: "490380735173",
+    appId: "1:490380735173:web:acfb27b6fd644e353b36ac"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -146,57 +161,6 @@ const form = document.getElementById("donorForm");
 const message = document.getElementById("message");
 const submitBtn = document.getElementById("submitBtn");
 
-// ENABLE BROWSER NOTIFICATIONS
-async function enableNotifications() {
-    try {
-        if (!("Notification" in window)) {
-            throw new Error("Browser notifications are not supported.");
-        }
-
-        if (!("serviceWorker" in navigator)) {
-            throw new Error("Service workers are not supported.");
-        }
-
-        if (!(await isSupported())) {
-            throw new Error("Firebase messaging is not supported.");
-        }
-
-        const permission = await Notification.requestPermission();
-
-        if (permission !== "granted") {
-            throw new Error("Notification permission was not granted.");
-        }
-
-        const registration =
-            await navigator.serviceWorker.register(
-                "./firebase-messaging-sw.js"
-            );
-
-        const messaging = getMessaging(app);
-
-        const token = await getToken(messaging, {
-            vapidKey: "BDeyt0JvrX64ztS9ZvXp958LSae8e1ABWYkf_tk1Jt4zPtC9-Lg23HK3LxcLET_1WsMiHxnb0sYNxitC14WYiYQ",
-            serviceWorkerRegistration: registration
-        });
-
-        if (!token) {
-            throw new Error("Firebase notification token was not generated.");
-        }
-
-        console.log("FCM token successfully generated.");
-
-        alert("Browser notifications enabled successfully!");
-
-    } catch (error) {
-        console.error("Notification error:", error);
-        alert("Notification setup failed: " + error.message);
-    }
-}
-
-document
-    .getElementById("enableNotificationsBtn")
-    .addEventListener("click", enableNotifications);
-
 // DONOR REGISTRATION
 form.addEventListener("submit", async function(event) {
 
@@ -204,18 +168,34 @@ form.addEventListener("submit", async function(event) {
 
     const donor = {
         name: document.getElementById("name").value.trim(),
+
         age: Number(document.getElementById("age").value),
+
         blood: document.getElementById("blood").value,
+
         phone: document.getElementById("phone").value.trim(),
+
+        email: document.getElementById("email").value.trim(),
+
         city: document.getElementById("city").value.trim(),
-        smsConsent: document.getElementById("sms").checked,
-        whatsappConsent: document.getElementById("whatsapp").checked,
+
+        emailConsent: document.getElementById("emailConsent").checked,
+
+        // Retained for compatibility with existing Firestore rules
+        smsConsent: false,
+        whatsappConsent: false,
+
         createdAt: serverTimestamp()
     };
 
-    if (!donor.smsConsent && !donor.whatsappConsent) {
+    if (!donor.emailConsent) {
         message.textContent =
-            "Please select at least one notification permission.";
+            "Please agree to receive email notifications.";
+        return;
+    }
+
+    if (donor.age < 18 || donor.age > 65) {
+        message.textContent = "Age must be between 18 and 65.";
         return;
     }
 
@@ -223,6 +203,7 @@ form.addEventListener("submit", async function(event) {
     message.textContent = "Registering...";
 
     try {
+
         await addDoc(collection(db, "donors"), donor);
 
         message.textContent =
@@ -231,13 +212,16 @@ form.addEventListener("submit", async function(event) {
         form.reset();
 
     } catch (error) {
+
         console.error("Registration error:", error);
 
         message.textContent =
             "Registration failed: " + error.message;
 
     } finally {
+
         submitBtn.disabled = false;
+
     }
 
 });
@@ -246,4 +230,3 @@ form.addEventListener("submit", async function(event) {
 
 </body>
 </html>
- 
